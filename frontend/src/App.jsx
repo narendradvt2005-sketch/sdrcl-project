@@ -7,7 +7,9 @@ import Reports from './components/Reports';
 import MetricsWidget from './components/MetricsWidget';
 import Login from './components/Login';
 
-export const API_BASE_URL = 'http://localhost:5000';
+export const API_BASE_URL = window.location.port === '3000'
+  ? 'http://localhost:5000'
+  : window.location.origin;
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
