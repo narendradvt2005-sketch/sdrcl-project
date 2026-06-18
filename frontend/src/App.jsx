@@ -16,6 +16,11 @@ export default function App() {
     const stored = localStorage.getItem('sdrcl_user');
     return stored ? JSON.parse(stored) : null;
   });
+  const [isAutoLoggingIn, setIsAutoLoggingIn] = useState(() => {
+    const storedToken = localStorage.getItem('sdrcl_token');
+    const storedUser = localStorage.getItem('sdrcl_user');
+    return !(storedToken && storedUser);
+  });
   const [currentScreen, setCurrentScreen] = useState('dashboard'); // 'dashboard', 'entryForm', 'detailView', 'reports', 'auditLogs'
   const [selectedRecordId, setSelectedRecordId] = useState(null);
   const [editMode, setEditMode] = useState(false);
@@ -59,6 +64,33 @@ export default function App() {
     }
   }, [toast]);
 
+  // Background Auto-login
+  useEffect(() => {
+    if (isAutoLoggingIn) {
+      const performAutoLogin = async () => {
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: 'staff@srigowthami.edu', password: 'password123' })
+          });
+          const data = await response.json();
+          if (response.ok) {
+            handleLogin(data.token, data.user);
+            setIsAutoLoggingIn(false);
+          } else {
+            console.error('Auto-login failed:', data.message);
+            setTimeout(performAutoLogin, 3000);
+          }
+        } catch (err) {
+          console.error('Auto-login connection error:', err);
+          setTimeout(performAutoLogin, 3000);
+        }
+      };
+      performAutoLogin();
+    }
+  }, [isAutoLoggingIn]);
+
   const handleLogin = (jwtToken, userObj) => {
     localStorage.setItem('sdrcl_token', jwtToken);
     localStorage.setItem('sdrcl_user', JSON.stringify(userObj));
@@ -72,6 +104,7 @@ export default function App() {
     setToken(null);
     setUser(null);
     setCurrentScreen('dashboard');
+    setIsAutoLoggingIn(true);
     showToast('Logged out successfully.', 'info');
   };
 
@@ -278,9 +311,18 @@ export default function App() {
     }
   };
 
-  if (!token || !user) {
+  if (isAutoLoggingIn || !token || !user) {
     return (
-      <>
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '100vh',
+        background: 'var(--bg-app)',
+        color: 'var(--text-primary)',
+        fontFamily: 'system-ui, -apple-system, sans-serif'
+      }}>
         {toast && (
           <div style={{
             position: 'fixed',
@@ -301,8 +343,25 @@ export default function App() {
             {toast.type === 'success' ? '✔️' : toast.type === 'danger' ? '⚠️' : 'ℹ️'} {toast.message}
           </div>
         )}
-        <Login onLoginSuccess={handleLogin} />
-      </>
+        <div className="glass-card" style={{
+          padding: '40px',
+          borderRadius: 'var(--radius-lg)',
+          textAlign: 'center',
+          maxWidth: '400px',
+          width: '90%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '24px'
+        }}>
+          <div style={{ fontSize: '48px' }}>🛡️</div>
+          <div>
+            <h2 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '8px', color: 'var(--primary)' }}>SDRCL Secure Portal</h2>
+            <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Initializing secure session...</p>
+          </div>
+          <div className="spinner" />
+        </div>
+      </div>
     );
   }
 
