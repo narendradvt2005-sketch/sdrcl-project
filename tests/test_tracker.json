@@ -1,0 +1,202 @@
+[
+  {
+    "id": "T01",
+    "screen": "Entry Form",
+    "type": "Happy Path",
+    "description": "Submit a valid new incident with Low severity and verify it gets logged as Active status.",
+    "expected": "Record created successfully with a unique ID and status set to Active.",
+    "status": "Passed"
+  },
+  {
+    "id": "T02",
+    "screen": "Entry Form",
+    "type": "Validation Error",
+    "description": "Submit incident with empty student name.",
+    "expected": "Client-side validation error prevents submission and displays error message.",
+    "status": "Passed"
+  },
+  {
+    "id": "T03",
+    "screen": "Entry Form",
+    "type": "Validation Error",
+    "description": "Submit incident with empty student ID.",
+    "expected": "Form displays a required field error message and prevents submission.",
+    "status": "Passed"
+  },
+  {
+    "id": "T04",
+    "screen": "Entry Form",
+    "type": "Validation Error",
+    "description": "Submit incident with missing incident date.",
+    "expected": "Form displays validation message and submission is blocked.",
+    "status": "Passed"
+  },
+  {
+    "id": "T05",
+    "screen": "Entry Form",
+    "type": "Validation Error",
+    "description": "Submit incident with missing misconduct description.",
+    "expected": "Form displays validation message and submission is blocked.",
+    "status": "Passed"
+  },
+  {
+    "id": "T06",
+    "screen": "Entry Form",
+    "type": "Business Logic / Edge Case",
+    "description": "Create a new incident for a student who has 0 previous active incidents.",
+    "expected": "Record is saved with the user-selected severity (e.g. Low or Medium).",
+    "status": "Passed"
+  },
+  {
+    "id": "T07",
+    "screen": "Business Logic",
+    "type": "Business Logic / Repeat Offender",
+    "description": "Create a new incident (Low severity) for a student who already has 2 active incidents in the database.",
+    "expected": "Business logic engine automatically escalates severity to High and appends repeat offender tag to description.",
+    "status": "Passed"
+  },
+  {
+    "id": "T08",
+    "screen": "Dashboard",
+    "type": "Happy Path",
+    "description": "Filter the records dashboard by status 'Under Counselling'.",
+    "expected": "Only records with status 'Under Counselling' are displayed in the list table.",
+    "status": "Passed"
+  },
+  {
+    "id": "T09",
+    "screen": "Dashboard",
+    "type": "Happy Path",
+    "description": "Type a student's full name in the search field.",
+    "expected": "List filters instantly and displays only matching student records.",
+    "status": "Passed"
+  },
+  {
+    "id": "T10",
+    "screen": "Dashboard",
+    "type": "Happy Path",
+    "description": "Type a student's ID (e.g. SGI2026042) in the search field.",
+    "expected": "List displays the correct student record matching that registration number.",
+    "status": "Passed"
+  },
+  {
+    "id": "T11",
+    "screen": "Dashboard",
+    "type": "Edge Case",
+    "description": "Search for a non-existent student name in the search bar.",
+    "expected": "Dashboard displays a clean empty state stating 'No Case Logs Found'.",
+    "status": "Passed"
+  },
+  {
+    "id": "T12",
+    "screen": "Dashboard",
+    "type": "Business Logic / Overdue",
+    "description": "Display a record in Active status where incident_date is 9 days older than current date.",
+    "expected": "A visual red warning alert badge showing '🚨 OVERDUE >7d' is displayed next to the status.",
+    "status": "Passed"
+  },
+  {
+    "id": "T13",
+    "screen": "Detail Page",
+    "type": "Happy Path",
+    "description": "Click 'View' on a student record and check detail contents.",
+    "expected": "Full incident details, counselling sessions, parent meetings, and improvement action plans are loaded accurately.",
+    "status": "Passed"
+  },
+  {
+    "id": "T14",
+    "screen": "Detail Page",
+    "type": "Happy Path / Audit",
+    "description": "View case history timeline for a newly created record.",
+    "expected": "Audit log shows a 'CREATE' log entry stating 'New disciplinary incident logged' performed by changing user.",
+    "status": "Passed"
+  },
+  {
+    "id": "T15",
+    "screen": "Detail Page",
+    "type": "Business Logic / Status Transition",
+    "description": "Transition status from Active to Under Counselling.",
+    "expected": "State transitions successfully. Audit log adds an entry for UPDATE_STATUS tracing old vs new status.",
+    "status": "Passed"
+  },
+  {
+    "id": "T16",
+    "screen": "Detail Page",
+    "type": "Business Logic / Status Transition",
+    "description": "Transition status from Under Counselling to Parent Meeting Scheduled.",
+    "expected": "State transitions successfully and writes corresponding audit log trail.",
+    "status": "Passed"
+  },
+  {
+    "id": "T17",
+    "screen": "Detail Page",
+    "type": "Business Logic / Constraint",
+    "description": "Try resolving (status: Completed) a High severity incident with no parent meeting notes recorded.",
+    "expected": "Transition blocked with a warning dialog: Parent meeting notes must be recorded first.",
+    "status": "Passed"
+  },
+  {
+    "id": "T18",
+    "screen": "Detail Page",
+    "type": "Business Logic / Constraint",
+    "description": "Try resolving (status: Completed) a case with less than 15 characters of improvement action plan notes.",
+    "expected": "Transition blocked with a warning dialog: Descriptive improvement action plan is required.",
+    "status": "Passed"
+  },
+  {
+    "id": "T19",
+    "screen": "Detail Page",
+    "type": "Business Logic / Constraint",
+    "description": "Successfully resolve (status: Completed) a High severity incident with parent meetings logged and 20-char action plan.",
+    "expected": "Record transitions to Completed, and a new audit log is recorded.",
+    "status": "Passed"
+  },
+  {
+    "id": "T20",
+    "screen": "Reports",
+    "type": "Happy Path",
+    "description": "Open Reports page and review campus distribution stats.",
+    "expected": "Reports display correct quantitative metrics representing incident counts per campus branch.",
+    "status": "Passed"
+  },
+  {
+    "id": "T21",
+    "screen": "Reports",
+    "type": "Happy Path",
+    "description": "Review Severity ratio indicators.",
+    "expected": "Progress bars accurately display the proportional distribution of Low, Medium, and High incidents.",
+    "status": "Passed"
+  },
+  {
+    "id": "T22",
+    "screen": "Reports",
+    "type": "Happy Path",
+    "description": "Review 30-Day incident trend SVG line chart.",
+    "expected": "SVG charts render data points representing daily log entries with lines and dates correctly mapped.",
+    "status": "Passed"
+  },
+  {
+    "id": "T23",
+    "screen": "Reports",
+    "type": "Happy Path / Data Export",
+    "description": "Click the Export CSV button.",
+    "expected": "A standard formatted CSV file containing all database records downloads immediately.",
+    "status": "Passed"
+  },
+  {
+    "id": "T24",
+    "screen": "Backend API",
+    "type": "Happy Path",
+    "description": "Request GET /health.",
+    "expected": "Returns 200 OK with project identifier 'student-disciplinary-record-&-'.",
+    "status": "Passed"
+  },
+  {
+    "id": "T25",
+    "screen": "Backend API",
+    "type": "Error Handling",
+    "description": "Request GET /api/student_disciplinary_record_counsel/invalid-uuid-format.",
+    "expected": "Returns 404 Not Found error with JSON payload representing error status.",
+    "status": "Passed"
+  }
+]
